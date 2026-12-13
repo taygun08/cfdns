@@ -1,0 +1,144 @@
+name: Release
+
+# v* etiketi push'unda tum hedefler icin derler, paketler ve GitHub Release olusturur.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest, smoke: true }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm, smoke: true }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest, smoke: true }
+          - { target: aarch64-pc-windows-msvc, os: windows-latest, smoke: false }
+          - { target: x86_64-apple-darwin, os: macos-latest, smoke: false }
+          - { target: aarch64-apple-darwin, os: macos-latest, smoke: true }
+    env:
+      TARGET: ${{ matrix.target }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Surum etiketle uyumlu mu
+        run: |
+          crate=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+          tag="${GITHUB_REF_NAME#v}"
+          echo "Cargo.toml: $crate, etiket: $tag"
+          test "$crate" = "$tag"
+          echo "VERSION=$crate" >> "$GITHUB_ENV"
+
+      - name: Rust
+        run: |
+          if ! command -v rustup >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal --target "$TARGET"
+          rustup default stable
+          rustc --version
+
+      - name: musl araclari (Linux)
+        if: contains(matrix.target, 'linux-musl')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools
+
+      - name: Windows ayarlari
+        if: contains(matrix.target, 'windows')
+        run: |
+          # VC++ calisma zamani kurulu olmasa da calissin (statik CRT).
+          echo "RUSTFLAGS=-C target-feature=+crt-static" >> "$GITHUB_ENV"
+          # ring, aarch64 Windows icin clang ister (runner'da LLVM kurulu).
+          if [ "$TARGET" = "aarch64-pc-windows-msvc" ]; then
+            echo "C:\\Program Files\\LLVM\\bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Derle
+        run: cargo build --release --locked --target "$TARGET"
+
+      - name: Paketle
+        run: |
+          ext=""
+          case "$TARGET" in *windows*) ext=".exe" ;; esac
+          bin="target/$TARGET/release/cfdns$ext"
+          file "$bin" || true
+          if [ "${{ matrix.smoke }}" = "true" ]; then
+            "$bin" --version
+          fi
+          case "$TARGET" in
+            *linux-musl)
+              # statik olmali: dinamik yukleyici istememeli
+              if file "$bin" | grep -q "dynamically linked"; then
+                echo "::error::$TARGET ikilisi statik degil"; exit 1
+              fi ;;
+          esac
+          name="cfdns-$VERSION-$TARGET"
+          mkdir -p "dist/$name"
+          cp "$bin" "dist/$name/"
+          cp README.md LICENSE config.example.toml "dist/$name/"
+          cp -R jobs "dist/$name/jobs"
+          cd dist
+          case "$TARGET" in
+            *windows*) 7z a -tzip -mx=9 "$name.zip" "$name" >/dev/null; asset="$name.zip" ;;
+            *) tar -czf "$name.tar.gz" "$name"; asset="$name.tar.gz" ;;
+          esac
+          ls -l "$asset"
+          echo "ASSET=dist/$asset" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ env.ASSET }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: SHA256SUMS ve notlar
+        run: |
+          cd dist
+          sha256sum *.tar.gz *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+          version="${GITHUB_REF_NAME#v}"
+          sed -e "s/{{VERSION}}/$version/g" -e "s/{{TAG}}/$GITHUB_REF_NAME/g" \
+            .github/release-notes.md > dist/NOTES.md
+
+      - name: Release olustur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "cfdns $GITHUB_REF_NAME" \
+            --notes-file dist/NOTES.md \
+            --verify-tag \
+            dist/*.tar.gz dist/*.zip dist/SHA256SUMS.txt

@@ -117,7 +117,7 @@ const ACCOUNT_FORM: &str = "\
 Hesaba kısa bir ad verin ve token'ın nereden okunacağını seçin. Yalnızca ayar dosyası yazılır; DNS kayıtları değişmez.
 Alanlar:
 • Hesap adı: kendi verdiğiniz kısa ad (harf, rakam, - ve _). Örn: ornek.
-• Token nereden okunsun?: \"Ortam değişkeninden\" (önerilen; token dosyaya yazılmaz) ya da \"Token'ı buraya yapıştıracağım\" (ayar dosyasına izin 600 ile yazılır).
+• Token nereden okunsun?: \"Ortam değişkeninden\" (önerilen; token dosyaya yazılmaz) ya da \"Token'ı buraya yapıştıracağım\" (ayar dosyasına yazılır; Linux/macOS'ta izin 600).
 • Ortam değişkeninin adı: örn. CF_API_TOKEN_ORNEK. Yanında \"tanımlı / tanımlı değil\" yazar; değer asla gösterilmez.
 • Token: yapıştırılan değer yalnızca 8 yıldız ve uzunluk olarak görünür.
 • Gelişmiş seçenekler: Account ID (hesaba ait token'da gerekli) ve açıklama.
@@ -132,7 +132,7 @@ Sonuçlar:
 • ✓ Token geçerli ve etkin: her şey hazır.
 • ✗ Cloudflare token'ı reddetti: yanlış kopyalanmış ya da iptal edilmiş olabilir → [ Hesabı düzenle (E) ].
 • ⚠ Token etkin değil: önizleme ve uygulama başarısız olur; Cloudflare panelinden token'ı kontrol edin.
-• ✗ Ortam değişkeni tanımlı değil: terminalde export ile tanımlayıp cfdns'i yeniden başlatın.
+• ✗ Ortam değişkeni tanımlı değil: terminalde tanımlayıp (Linux/macOS: export AD='…', Windows PowerShell: $env:AD='…') cfdns'i yeniden başlatın.
 • ✗ Hesaba ait token, Account ID yok: Hesabı düzenle › Gelişmiş › Account ID.
 • ✗ Cloudflare'e ulaşılamadı: internet bağlantınızı kontrol edip [ Tekrar dene (T) ].
 Düğmeler: [ Yeni iş: kural yaz ] iş düzenleyiciyi açar · [ Ana menü ] · [ Başka hesap ekle (N) ] · (Hesaplar'dan gelindiyse) [ Hesaplara dön ].
@@ -394,7 +394,7 @@ Ekranda kullanılan sözcükler ve teknik karşılıkları (parantez içinde).
 • Cloudflare hesabı / hesap (profile): bu programa tanıttığınız hesap; \"hesap adı\" kendi verdiğiniz kısa addır.
 • Cloudflare hesabı (account) / Account ID (account_id): Cloudflare'deki asıl hesap ve kimliği. Yalnız Gelişmiş seçeneklerde ve Erişilen hesaplar ekranında görünür.
 • API anahtarı (token): programın sizin adınıza Cloudflare'e bağlanmasını sağlayan anahtar. Bir şifre gibidir; ekranda asla gösterilmez.
-• ortam değişkeni (token_env): token'ı dosyaya yazmadan terminalde tutmanın yolu (export AD='…').
+• ortam değişkeni (token_env): token'ı dosyaya yazmadan terminalde tutmanın yolu (Linux/macOS: export AD='…'; Windows PowerShell: $env:AD='…').
 • alan adı (domain) (zone): ornek.com gibi.
 • DNS kaydı (record): alan adının bir ayarı (MX, TXT, A …).
 • @ : alan adının kendisi (örn. ornek.com'un kendi MX kaydı).

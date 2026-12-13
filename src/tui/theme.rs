@@ -235,15 +235,21 @@ impl Default for Theme {
 /// Ortamdan ASCII kipi: `CFDNS_ASCII=1`; ya da LANG/LC_ALL/LC_CTYPE icinde UTF-8 yok; ya da
 /// TERM bir metin konsolu (`linux`, `vt100`, `vt102`, `vt220`: cerceve arabellegi yazi
 /// tiplerinde ✓ ✗ ⚠ ▶ yoktur). `CFDNS_ASCII=0` ASCII kipini her durumda kapatir.
+/// Windows'ta LANG/LC_* genelde tanimsizdir ama konsol (Windows Terminal, conhost) Unicode
+/// yazar: yerel ayar degiskeni yoksa UTF-8 varsayilir.
 pub fn detect_ascii() -> bool {
+    let mut locales: Vec<String> = ["LC_ALL", "LC_CTYPE", "LANG"]
+        .iter()
+        .filter_map(|k| std::env::var(k).ok())
+        .filter(|v| !v.trim().is_empty())
+        .collect();
+    if cfg!(windows) && locales.is_empty() {
+        locales.push("C.UTF-8".into());
+    }
     ascii_from(
         std::env::var("CFDNS_ASCII").ok().as_deref(),
         std::env::var("TERM").ok().as_deref(),
-        ["LC_ALL", "LC_CTYPE", "LANG"]
-            .iter()
-            .filter_map(|k| std::env::var(k).ok())
-            .collect::<Vec<_>>()
-            .as_slice(),
+        &locales,
     )
 }
 

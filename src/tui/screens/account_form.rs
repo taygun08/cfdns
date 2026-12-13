@@ -609,7 +609,12 @@ impl Screen for AccountForm {
         }
         if self.form.use_token {
             return Some(
-                "Token ayar dosyasına yalnız sizin okuyabileceğiniz izinle (600) yazılır.".into(),
+                if cfg!(unix) {
+                    "Token ayar dosyasına yalnız sizin okuyabileceğiniz izinle (600) yazılır."
+                } else {
+                    "Token ayar dosyasına düz metin yazılır; dosyayı paylaşmayın."
+                }
+                .into(),
             );
         }
         None
@@ -740,7 +745,11 @@ impl Screen for AccountForm {
         c.put(f, 2, 4, "Token nereden okunsun?", theme.bold());
         let opts = [
             "Ortam değişkeninden (önerilen: token dosyaya yazılmaz)",
-            "Token'ı buraya yapıştıracağım (ayar dosyasına yazılır, izin 600)",
+            if cfg!(unix) {
+                "Token'ı buraya yapıştıracağım (ayar dosyasına yazılır, izin 600)"
+            } else {
+                "Token'ı buraya yapıştıracağım (ayar dosyasına düz metin yazılır)"
+            },
         ];
         for (i, label) in opts.iter().enumerate() {
             let vy = 5 + i as u16;
@@ -874,11 +883,14 @@ impl Screen for AccountForm {
                 (
                     "Hazır: token bu değişkenden okunur. [ Kaydet ve test et ]'e basın."
                         .to_string(),
-                    format!("(Kalıcı olsun diye export {var}=… satırını ~/.zshrc'ye ekleyin.)"),
+                    crate::config::env_persist_hint(&var),
                 )
             } else {
                 (
-                    format!("1) Kaydedip Q ile çıkın 2) export {var}='<token>' yazın"),
+                    format!(
+                        "1) Kaydedip Q ile çıkın 2) {} yazın",
+                        crate::config::env_set_cmd(&var, "<token>")
+                    ),
                     "3) cfdns yazıp Enter. Kolay yol: üstte \"Token'ı buraya yapıştıracağım\"."
                         .to_string(),
                 )
@@ -1369,7 +1381,13 @@ mod tests {
         assert!(s.contains("[ musteri-x"), "{s}");
         assert!(s.contains("CF_API_TOKEN_MUSTERI_X"), "{s}");
         assert!(s.contains("⚠ bu terminalde tanımlı değil"), "{s}");
-        assert!(s.contains("export CF_API_TOKEN_MUSTERI_X='<token>'"), "{s}");
+        assert!(
+            s.contains(&crate::config::env_set_cmd(
+                "CF_API_TOKEN_MUSTERI_X",
+                "<token>"
+            )),
+            "{s}"
+        );
         assert!(
             s.contains("Değişken tanımlı değil: kaydedebilirsiniz"),
             "{s}"

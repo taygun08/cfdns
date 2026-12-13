@@ -168,7 +168,7 @@ pub fn summary_sentence(a: &ApplyState, ascii: bool) -> String {
 fn tilde(p: &Path) -> String {
     if let Some(h) = dirs::home_dir() {
         if let Ok(r) = p.strip_prefix(&h) {
-            return format!("~/{}", r.display());
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, r.display());
         }
     }
     p.display().to_string()

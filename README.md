@@ -12,7 +12,97 @@ denetlemek ve **koşullu, toplu** olarak değiştirmek için yazılmış bir Rus
 
 ---
 
-## Kurulum
+## İndirme ve kurulum
+
+Hazır derlenmiş sürümler **[Releases sayfasında](https://github.com/taygun08/cfdns/releases/latest)**.
+Kurulum programı yoktur: arşivi açın, içindeki `cfdns` (Windows'ta `cfdns.exe`) programını çalıştırın.
+Ek bir şey (Rust, OpenSSL, Visual C++ paketi…) kurmanız gerekmez.
+
+### Hangi dosyayı indirmeliyim?
+
+| Sisteminiz | İndirilecek dosya |
+|------------|-------------------|
+| Windows 10/11 (çoğu bilgisayar) | `cfdns-<sürüm>-x86_64-pc-windows-msvc.zip` |
+| Windows on ARM (ör. Snapdragon dizüstüler) | `cfdns-<sürüm>-aarch64-pc-windows-msvc.zip` |
+| macOS — Apple Silicon (M1/M2/M3/M4…) | `cfdns-<sürüm>-aarch64-apple-darwin.tar.gz` |
+| macOS — Intel işlemcili Mac | `cfdns-<sürüm>-x86_64-apple-darwin.tar.gz` |
+| Linux — 64 bit PC/sunucu (x86_64 / amd64) | `cfdns-<sürüm>-x86_64-unknown-linux-musl.tar.gz` |
+| Linux — ARM 64 bit (aarch64 / arm64; ör. Raspberry Pi 4/5 64 bit, ARM sunucular) | `cfdns-<sürüm>-aarch64-unknown-linux-musl.tar.gz` |
+
+İşlemciyi bilmiyorsanız: macOS'ta sol üstteki Apple menüsü › **Bu Mac Hakkında** ("Yonga: Apple M…" ise Apple
+Silicon, "İşlemci: Intel…" ise Intel); Linux'ta `uname -m` (`x86_64` ya da `aarch64`); Windows'ta
+**Ayarlar › Sistem › Hakkında › Sistem türü** ("x64 tabanlı işlemci" ya da "ARM tabanlı işlemci").
+Linux sürümleri statik derlenmiştir; her dağıtımda (Ubuntu, Debian, Fedora, Alpine, Arch…) çalışır.
+
+Her arşivde: program, bu README, `LICENSE`, `config.example.toml` (örnek ayar dosyası) ve `jobs/`
+(örnek iş dosyaları).
+
+### Windows
+
+1. `…-x86_64-pc-windows-msvc.zip` dosyasını indirin, sağ tık › **Tümünü ayıkla**.
+2. Açılan klasörde boş bir yere **Shift + sağ tık › Terminalde aç** (ya da Windows Terminal'i açıp
+   `cd` ile klasöre gidin).
+3. `.\cfdns.exe tui` yazıp Enter'a basın. (Komut satırı kullanımı: `.\cfdns.exe --help`.)
+
+- **SmartScreen** "Windows bilgisayarınızı korudu" derse: program imzasız olduğu için çıkar;
+  **Ek bilgi › Yine de çalıştır**. Emin olmak için aşağıdaki SHA256 doğrulamasını yapın.
+- En iyi görünüm için **Windows Terminal** önerilir (Windows 11'de varsayılan). Eski konsolda
+  simgeler bozuk görünürse `$env:CFDNS_ASCII='1'` ile ASCII kipine geçin.
+- Her yerden `cfdns` yazarak çalıştırmak için `cfdns.exe`'yi bir klasöre (ör.
+  `%LOCALAPPDATA%\Programs\cfdns`) koyup o klasörü **Ortam Değişkenleri › Path**'e ekleyin.
+
+### macOS
+
+```bash
+cd ~/Downloads
+tar -xzf cfdns-*-aarch64-apple-darwin.tar.gz      # Intel Mac: x86_64-apple-darwin
+cd cfdns-*-aarch64-apple-darwin
+xattr -d com.apple.quarantine cfdns              # Gatekeeper engelini kaldırır ("No such xattr" derse sorun yok)
+./cfdns tui
+```
+
+- Program imzasız olduğundan `xattr` satırı olmadan macOS "geliştirici doğrulanamadı" diyebilir.
+  Alternatif: Finder'da `cfdns`'e sağ tık › **Aç** › **Aç**; ya da **Sistem Ayarları › Gizlilik ve
+  Güvenlik › Yine de Aç**.
+- `chmod` gerekmez; çalıştırma izni arşivde gelir.
+- Her yerden `cfdns` yazmak için: `sudo mv cfdns /usr/local/bin/` (ya da `~/.local/bin` gibi PATH'teki
+  bir klasöre taşıyın).
+
+### Linux
+
+```bash
+tar -xzf cfdns-*-x86_64-unknown-linux-musl.tar.gz   # ARM: aarch64-unknown-linux-musl
+cd cfdns-*-x86_64-unknown-linux-musl
+./cfdns tui
+```
+
+- `chmod` gerekmez. Her yerden çalıştırmak için `install -Dm755 cfdns ~/.local/bin/cfdns`
+  (`~/.local/bin` PATH'te olmalı) ya da `sudo install -m755 cfdns /usr/local/bin/`.
+
+### İndirilen dosyayı doğrulama (SHA256)
+
+Release'teki `SHA256SUMS.txt` her arşivin özetini içerir:
+
+```bash
+# Linux
+sha256sum -c --ignore-missing SHA256SUMS.txt
+# macOS
+shasum -a 256 -c --ignore-missing SHA256SUMS.txt
+```
+
+```powershell
+# Windows (PowerShell): çıkan değeri SHA256SUMS.txt'deki satırla karşılaştırın
+Get-FileHash .\cfdns-*-x86_64-pc-windows-msvc.zip -Algorithm SHA256
+```
+
+### İlk adımlar
+
+`cfdns tui` (ya da yalnızca `cfdns`) etkileşimli arayüzü açar; hesap yoksa 3 adımlık kurulum sizi
+Cloudflare token'ı oluşturmaya ve hesabınızı tanıtmaya yönlendirir (bkz.
+[Hiç terminal kullanmadıysanız](#hiç-terminal-kullanmadıysanız-adım-adım)). `cfdns --version` sürümü,
+`cfdns --help` tüm komutları gösterir.
+
+### Kaynaktan derleme (alternatif)
 
 ```bash
 # Rust 1.88+ araç zinciri gerekir (https://rustup.rs)
@@ -22,7 +112,8 @@ cargo install --locked --path .
 cfdns --help
 ```
 
-İkili `~/.cargo/bin/cfdns` olarak kurulur.
+İkili `~/.cargo/bin/cfdns` (Windows'ta `%USERPROFILE%\.cargo\bin\cfdns.exe`) olarak kurulur.
+OpenSSL gerekmez (TLS için rustls kullanılır).
 
 ## Cloudflare API token oluşturma
 
@@ -41,8 +132,17 @@ cfdns --help
 
 ## Yapılandırma ve profiller
 
-Config dosyası: `~/.config/cfdns/config.toml` (`CFDNS_CONFIG` ortam değişkeni ya da `--config` ile değiştirilebilir).
-Örnek: [`config.example.toml`](config.example.toml).
+Config dosyasının varsayılan yeri sisteme göre değişir (`CFDNS_CONFIG` ortam değişkeni ya da
+`--config` ile değiştirilebilir; `cfdns profiles list` kullanılan yolu yazar):
+
+| Sistem | Config dosyası | Log kökü (varsayılan) |
+|--------|----------------|------------------------|
+| Linux | `~/.config/cfdns/config.toml` (`$XDG_CONFIG_HOME` ayarlıysa onun altında) | `~/.local/share/cfdns` (`$XDG_DATA_HOME`) |
+| macOS | `~/Library/Application Support/cfdns/config.toml` | `~/Library/Application Support/cfdns` |
+| Windows | `%APPDATA%\cfdns\config.toml` (ör. `C:\Users\<ad>\AppData\Roaming\cfdns`) | `%APPDATA%\cfdns` |
+
+Bu belgede kısaca Linux yolları (`~/.config/cfdns`, `~/.local/share/cfdns`) kullanılır; macOS ve
+Windows'ta yukarıdaki karşılıklarını okuyun. Örnek: [`config.example.toml`](config.example.toml).
 
 Önerilen yol, token'ı bir ortam değişkeninde tutmak:
 
@@ -52,13 +152,15 @@ cfdns profiles add ornek --token-env CF_API_TOKEN_ORNEK
 
 # Token'ı shell'e ver (ör. ~/.zshrc ya da bir secret manager)
 export CF_API_TOKEN_ORNEK='...'
+# Windows PowerShell: $env:CF_API_TOKEN_ORNEK='...'   (kalıcı: setx CF_API_TOKEN_ORNEK "..." + yeni terminal)
 
 # Doğrula
 cfdns profiles verify ornek
 cfdns profiles list          # token değil, sadece kaynağı gösterir: env:CF_... / config / eksik
 ```
 
-Alternatif: token'ı config'e yazmak (dosya izni otomatik `600` yapılır):
+Alternatif: token'ı config'e yazmak (Linux/macOS'ta dosya izni otomatik `600` yapılır; Windows'ta
+dosya kullanıcı klasörünüzde durur, ayrıca izin ayarlanmaz):
 
 ```bash
 cfdns profiles add musteri-x --token-stdin < token.txt
@@ -79,13 +181,13 @@ Diğer seçenekler: `--account-id ID` (token birden fazla hesaba erişiyorsa tek
 4. `CF_API_TOKEN_<PROFIL_ADI_BUYUK>` (son çare; ör. `CF_API_TOKEN_ORNEK`)
 
 Boş ortam değişkenleri yok sayılır. Config dosyası başkalarınca okunabilir durumdaysa ve
-düz metin token içeriyorsa `cfdns` uyarı verir.
+düz metin token içeriyorsa `cfdns` uyarı verir (Linux/macOS; Windows'ta bu denetim yapılmaz).
 
 Config alanları:
 
 | Alan | Açıklama |
 |------|----------|
-| `log_dir` | Log kökü (varsayılan `~/.local/share/cfdns`) |
+| `log_dir` | Log kökü (varsayılan: Linux `~/.local/share/cfdns`, macOS/Windows config ile aynı klasör) |
 | `concurrency` | Aynı anda API isteği sayısı, 1–16 (varsayılan 4) |
 | `[accounts.<ad>]` | Profil: `api_token`, `api_token_env`, `email`, `api_key`, `api_key_env`, `account_id`, `description` |
 
@@ -652,7 +754,8 @@ seçili kural boşken **Başlangıç… (B)** yeni kural eklemek yerine o kural�
 ### Hiç terminal kullanmadıysanız: adım adım
 
 **0. Programı açın.** Terminal uygulamasını açın (Linux: "Terminal"; macOS: Uygulamalar ›
-İzlenceler › Terminal), `cfdns` yazıp **Enter**'a basın. Programdan çıkmak için her zaman
+İzlenceler › Terminal; Windows: "Terminal" / Windows Terminal), `cfdns` yazıp **Enter**'a basın
+(program PATH'te değilse bulunduğu klasörde `./cfdns`, Windows'ta `.\cfdns.exe`). Programdan çıkmak için her zaman
 **Q** (ana menüde) ya da **Ctrl+C** kullanabilirsiniz; program önce sorar.
 
 **1. Kurulum (yalnızca ilk açılışta).** Henüz hesap yoksa program 3 adımlık kurulumla hesabınızı
@@ -684,7 +787,8 @@ tanıtır; panel başlığındaki gösterge hangi adımda olduğunuzu söyler (`
 - **Hesabı tanıtın (3/3).** Hesaba kısa bir ad verin (`ornek`). Token iki yoldan verilebilir:
   **Token'ı buraya yapıştıracağım** (ekranda yalnızca `********` görünür; ayar dosyasına yalnız sizin
   okuyabileceğiniz izinle yazılır) ya da **Ortam değişkeninden** (önerilen; token dosyaya yazılmaz:
-  `Q` ile çıkın, `export CF_API_TOKEN_ORNEK='<token>'`, `cfdns`). Seçeneklerin üzerindeyken
+  `Q` ile çıkın, `export CF_API_TOKEN_ORNEK='<token>'` — Windows PowerShell'de
+  `$env:CF_API_TOKEN_ORNEK='<token>'` —, `cfdns`). Seçeneklerin üzerindeyken
   **←→**/**↑↓** seçer; yazmaya başlarsanız yazdığınız seçili yöntemin kutusuna gider.
 - `[ Kaydet ve test et ]` (ya da **Ctrl+S**) hesabı kaydeder ve token'ı Cloudflare'e sorar. Sonuç
   "Bağlantı testi" panelinde (`✓ bağlı`), sonraki adımlar "Sırada ne var?" panelinde yazar;
@@ -895,7 +999,8 @@ renk kullanılmaz.
 
 ## Log dizini yapısı
 
-Varsayılan kök: `~/.local/share/cfdns` (config'te `log_dir` ile değiştirilebilir).
+Varsayılan kök: Linux `~/.local/share/cfdns`, macOS `~/Library/Application Support/cfdns`,
+Windows `%APPDATA%\cfdns` (config'te `log_dir` ile değiştirilebilir).
 
 ```
 ~/.local/share/cfdns/
@@ -920,7 +1025,7 @@ Varsayılan kök: `~/.local/share/cfdns` (config'te `log_dir` ile değiştirileb
 
 | Değişken | Anlam |
 |----------|-------|
-| `CFDNS_CONFIG` | Config dosyası yolu |
+| `CFDNS_CONFIG` | Config dosyası yolu (varsayılanlar için bkz. [Yapılandırma](#yapılandırma-ve-profiller)) |
 | `CF_API_TOKEN_<PROFIL>` | Profil için son çare token |
 | `CFDNS_API_BASE` | API taban adresi (test/smoke için; varsayılan `https://api.cloudflare.com/client/v4`). `http://` sadece loopback (127.0.0.1/localhost) için kabul edilir; ayarlıyken CLI ve TUI uyarı gösterir |
 

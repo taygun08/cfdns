@@ -28,7 +28,8 @@ use cfdns::tui;
                   Argümansız çalıştırılırsa TUI açılır. Ayrıntılar: README.md"
 )]
 struct Cli {
-    /// Config dosyası (varsayılan: $CFDNS_CONFIG ya da ~/.config/cfdns/config.toml)
+    /// Config dosyası (varsayılan: $CFDNS_CONFIG; yoksa Linux ~/.config/cfdns/config.toml,
+    /// macOS ~/Library/Application Support/cfdns/config.toml, Windows %APPDATA%\cfdns\config.toml)
     #[arg(long, global = true, value_name = "PATH")]
     config: Option<PathBuf>,
 
@@ -136,7 +137,7 @@ enum ProfilesCmd {
         /// Token'ı okuyacak ortam değişkeninin adı (önerilen)
         #[arg(long, value_name = "VAR", conflicts_with = "token_stdin")]
         token_env: Option<String>,
-        /// Token'ı stdin'den oku ve config'e yaz (dosya izni 600)
+        /// Token'ı stdin'den oku ve config'e yaz (Linux/macOS'ta dosya izni 600)
         #[arg(long)]
         token_stdin: bool,
         #[arg(long)]
@@ -398,10 +399,13 @@ async fn cmd_profiles(mut ctx: Ctx, c: ProfilesCmd) -> anyhow::Result<u8> {
             println!("Kimlik kaynağı: {}", p.auth_source(&name));
             if p.auth_source(&name).starts_with("eksik") {
                 println!(
-                    "Not: token henüz erişilebilir değil. Örn: export {}=<token>",
-                    p.api_token_env
-                        .clone()
-                        .unwrap_or_else(|| cfdns::config::fallback_token_env(&name))
+                    "Not: token henüz erişilebilir değil. Örn: {}",
+                    cfdns::config::env_set_cmd(
+                        &p.api_token_env
+                            .clone()
+                            .unwrap_or_else(|| cfdns::config::fallback_token_env(&name)),
+                        "<token>"
+                    )
                 );
             }
             Ok(0)

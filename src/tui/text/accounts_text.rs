@@ -137,7 +137,8 @@ pub fn verify_lines_tr(v: &VerifyView) -> Vec<String> {
             "⚠ Token tanınıyor ama etkin değil ('{s}'). Önizleme ve uygulama başarısız olur."
         )],
         VerifyView::EnvMissing(var) => vec![format!(
-            "✗ {var} tanımlı değil. Terminalde export {var}='<token>' yazıp cfdns'i yeniden başlatın."
+            "✗ {var} tanımlı değil. Terminalde {} yazıp cfdns'i yeniden başlatın.",
+            crate::config::env_set_cmd(var, "<token>")
         )],
         VerifyView::Rejected { account_hint } => {
             let mut v = vec![
@@ -361,7 +362,7 @@ mod tests {
                 .contains("Account ID girin")
         );
         assert!(verify_lines_tr(&VerifyView::EnvMissing("CF_X".into()))[0]
-            .contains("export CF_X='<token>'"));
+            .contains(&crate::config::env_set_cmd("CF_X", "<token>")));
         assert!(verify_lines_tr(&VerifyView::Network)[0].contains("Tekrar dene (T)"));
         assert_eq!(
             cf_error_tr("Cloudflare API hatasi (HTTP 401): x"),

@@ -709,7 +709,10 @@ mod tests {
         );
         let s = text(&render(&mut t, 80, 24));
         assert!(s.contains("✗ CF_TOKEN_ORNEK tanımlı değil."), "{s}");
-        assert!(s.contains("export CF_TOKEN_ORNEK='<token>'"), "{s}");
+        assert!(
+            s.contains(&crate::config::env_set_cmd("CF_TOKEN_ORNEK", "<token>")),
+            "{s}"
+        );
         assert_invariants(&mut t);
         // Hesabı düzenle → K3 düzenle kipi
         let mut t = k4(

@@ -182,7 +182,7 @@ pub fn keep_visible(scroll: u16, top: u16, bottom: u16, h: u16) -> u16 {
 pub fn tilde(p: &Path) -> String {
     if let Some(h) = dirs::home_dir() {
         if let Ok(rest) = p.strip_prefix(&h) {
-            return format!("~/{}", rest.display());
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, rest.display());
         }
     }
     p.display().to_string()

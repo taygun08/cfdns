@@ -1,9 +1,15 @@
 //! Hesap profilleri ve dizin ayarlari.
 //!
-//! Varsayilan konum: `~/.config/cfdns/config.toml` (CFDNS_CONFIG ile override).
+//! Varsayilan konum `dirs::config_dir()/cfdns/config.toml` (CFDNS_CONFIG ile override):
+//! - Linux: `~/.config/cfdns/config.toml` (`$XDG_CONFIG_HOME` varsa onun altinda)
+//! - macOS: `~/Library/Application Support/cfdns/config.toml`
+//! - Windows: `%APPDATA%\cfdns\config.toml`
+//!
+//! Log koku `dirs::data_dir()/cfdns`: Linux `~/.local/share/cfdns`, macOS ve Windows'ta
+//! ayar dosyasiyla ayni klasor.
 //!
 //! ```toml
-//! # log_dir = "/home/kullanici/cfdns-logs"   # varsayilan ~/.local/share/cfdns
+//! # log_dir = "/home/kullanici/cfdns-logs"   # varsayilan: yukaridaki log koku
 //! # concurrency = 4
 //!
 //! [accounts.ornek]
@@ -159,7 +165,7 @@ impl Config {
         set_private(path)
     }
 
-    /// Log koku: `log_dir` > `~/.local/share/cfdns`.
+    /// Log koku: `log_dir` > `dirs::data_dir()/cfdns` (Linux `~/.local/share/cfdns`).
     pub fn log_root(&self) -> PathBuf {
         match &self.log_dir {
             Some(d) if !d.as_os_str().is_empty() => expand_tilde(d),
@@ -220,17 +226,21 @@ impl AccountProfile {
             .filter(|v| !v.trim().is_empty())
         {
             hints.push(format!(
-                "config'te api_token_env = \"{var}\" tanımlı ama bu ortam değişkeni boş/yok: `export {var}=<token>`"
+                "config'te api_token_env = \"{var}\" tanımlı ama bu ortam değişkeni boş/yok: `{}`",
+                env_set_cmd(var, "<token>")
             ));
         }
         if non_empty(&self.email).is_some() {
             match self.api_key_env.as_deref().filter(|v| !v.trim().is_empty()) {
-                Some(var) => hints.push(format!("global key için `export {var}=<global-api-key>`")),
+                Some(var) => hints.push(format!(
+                    "global key için `{}`",
+                    env_set_cmd(var, "<global-api-key>")
+                )),
                 None => hints.push("email tanımlı ama api_key / api_key_env yok".to_string()),
             }
         }
         if self.api_token_env.as_deref().map(str::trim) != Some(fallback.as_str()) {
-            hints.push(format!("`export {fallback}=<token>`"));
+            hints.push(format!("`{}`", env_set_cmd(&fallback, "<token>")));
         }
         hints.push(format!(
             "ya da config'teki [accounts.{profile_name}] bölümüne `api_token_env = \"DEGISKEN_ADI\"` ekleyin"
@@ -273,6 +283,25 @@ impl AccountProfile {
             .filter(|v| !v.trim().is_empty())
             .unwrap_or(&fallback);
         format!("eksik ({wanted} tanımsız)")
+    }
+}
+
+/// Bu sistemde (bu terminal oturumu icin) ortam degiskeni tanimlama komutu, gosterim icin.
+/// Unix kabuklari: `export AD='deger'`; Windows (PowerShell): `$env:AD='deger'`.
+pub fn env_set_cmd(var: &str, value: &str) -> String {
+    if cfg!(windows) {
+        format!("$env:{var}='{value}'")
+    } else {
+        format!("export {var}='{value}'")
+    }
+}
+
+/// Ortam degiskenini kalici yapma ipucu (kisa, tek satir).
+pub fn env_persist_hint(var: &str) -> String {
+    if cfg!(windows) {
+        format!("(Kalıcı olsun diye: setx {var} \"<token>\" ve yeni terminal açın.)")
+    } else {
+        format!("(Kalıcı olsun diye export {var}=… satırını ~/.zshrc'ye ekleyin.)")
     }
 }
 
@@ -506,13 +535,23 @@ mod tests {
 
         std::env::remove_var(&fb);
         let e = p.resolve_auth(prof).unwrap_err().to_string();
-        assert!(e.contains(&format!("export {fb}=")), "{e}");
-        assert!(e.contains(&format!("export {tok_env}=")), "{e}");
+        assert!(e.contains(&env_set_cmd(&fb, "<token>")), "{e}");
+        assert!(e.contains(&env_set_cmd(tok_env, "<token>")), "{e}");
         assert!(e.contains("api_token_env"), "{e}");
         assert!(p.auth_source(prof).starts_with("eksik"));
 
         std::env::remove_var(tok_env);
         std::env::remove_var(key_env);
+    }
+
+    #[test]
+    fn env_set_cmd_per_os() {
+        let c = env_set_cmd("CF_X", "<token>");
+        if cfg!(windows) {
+            assert_eq!(c, "$env:CF_X='<token>'");
+        } else {
+            assert_eq!(c, "export CF_X='<token>'");
+        }
     }
 
     #[test]

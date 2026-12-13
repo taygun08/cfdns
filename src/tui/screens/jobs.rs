@@ -105,7 +105,7 @@ fn same_file(a: &Path, b: &Path) -> bool {
 fn short_path(p: &Path) -> String {
     if let Some(h) = dirs::home_dir() {
         if let Ok(rest) = p.strip_prefix(&h) {
-            return format!("~/{}", rest.display());
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, rest.display());
         }
     }
     p.display().to_string()

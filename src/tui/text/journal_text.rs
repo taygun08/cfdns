@@ -475,7 +475,7 @@ pub fn has_rollback_candidates(s: &RunSummary) -> bool {
 pub fn tilde(p: &std::path::Path) -> String {
     if let Some(home) = dirs::home_dir() {
         if let Ok(rest) = p.strip_prefix(&home) {
-            return format!("~/{}", rest.display());
+            return format!("~{}{}", std::path::MAIN_SEPARATOR, rest.display());
         }
     }
     p.display().to_string()

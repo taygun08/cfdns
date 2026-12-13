@@ -45,7 +45,11 @@ pub fn title(p: &FilePurpose) -> &'static str {
 /// `~` genisletme.
 pub fn expand_path(s: &str) -> PathBuf {
     let s = s.trim();
-    if let Some(rest) = s.strip_prefix("~/") {
+    // `~/` her sistemde; Windows'ta `~\` de kabul edilir.
+    let rest = s
+        .strip_prefix("~/")
+        .or_else(|| s.strip_prefix("~\\").filter(|_| cfg!(windows)));
+    if let Some(rest) = rest {
         if let Some(h) = dirs::home_dir() {
             return h.join(rest);
         }
@@ -64,12 +68,13 @@ fn folder_text(dir: Option<&Path>) -> String {
     let abs = PathBuf::from(
         abs.to_string_lossy()
             .trim_end_matches("/.")
-            .trim_end_matches('/')
+            .trim_end_matches("\\.")
+            .trim_end_matches(['/', std::path::MAIN_SEPARATOR])
             .to_string(),
     );
     let s = match dirs::home_dir().and_then(|h| abs.strip_prefix(&h).ok().map(Path::to_path_buf)) {
         Some(r) if r.as_os_str().is_empty() => "~".to_string(),
-        Some(r) => format!("~/{}", r.display()),
+        Some(r) => format!("~{}{}", std::path::MAIN_SEPARATOR, r.display()),
         None => abs.display().to_string(),
     };
     // Uzun yol baştan kısaltılır: sonu (klasörün adı) ve "klasörüne yazılacak" görünür kalır.

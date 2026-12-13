@@ -81,10 +81,16 @@ pub fn mouse_wanted() -> bool {
     !std::env::var("CFDNS_NO_MOUSE").is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
-/// SIGTERM/SIGHUP dinleyicisi. Unix disinda hic tetiklenmez.
+/// Sonlandirma sinyali dinleyicisi: Unix'te SIGTERM/SIGHUP, Windows'ta Ctrl+Break ve
+/// konsol penceresinin kapatilmasi (CTRL_CLOSE). Ctrl+C TUI'de raw modda tus olarak gelir.
 struct TermSignals {
     #[cfg(unix)]
     sigs: Option<(tokio::signal::unix::Signal, tokio::signal::unix::Signal)>,
+    #[cfg(windows)]
+    sigs: Option<(
+        tokio::signal::windows::CtrlBreak,
+        tokio::signal::windows::CtrlClose,
+    )>,
 }
 
 impl TermSignals {
@@ -101,17 +107,26 @@ impl TermSignals {
             };
             TermSignals { sigs }
         }
-        #[cfg(not(unix))]
+        #[cfg(windows)]
+        {
+            use tokio::signal::windows::{ctrl_break, ctrl_close};
+            let sigs = match (ctrl_break(), ctrl_close()) {
+                (Ok(b), Ok(c)) => Some((b, c)),
+                _ => None,
+            };
+            TermSignals { sigs }
+        }
+        #[cfg(not(any(unix, windows)))]
         TermSignals {}
     }
 
     /// Bir sonraki sonlandirma sinyalini bekler.
     async fn recv(&mut self) {
-        #[cfg(unix)]
-        if let Some((t, h)) = &mut self.sigs {
+        #[cfg(any(unix, windows))]
+        if let Some((a, b)) = &mut self.sigs {
             tokio::select! {
-                _ = t.recv() => {},
-                _ = h.recv() => {},
+                _ = a.recv() => {},
+                _ = b.recv() => {},
             }
             return;
         }
