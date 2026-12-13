@@ -138,7 +138,7 @@ const GUIDE_TEXT: [&str; 16] = [
     "     Zone · DNS  · Edit    → DNS kayıtlarını değiştirebilmek için",
     "     Zone · Zone · Read    → alan adlarını listeleyebilmek için",
     "   İkinci satır yoksa \"+ Add more\" ile ekleyin.",
-    "6. \"Zone Resources\": Include · All zones (tüm alan adları).",
+    "6. \"Zone Resources\": Include · All zones from an account · hesabınız.",
     "7. \"Continue to summary\" → \"Create Token\".",
     "8. Görünen uzun metni KOPYALAYIN. Cloudflare onu bir daha göstermez.",
     "   Token bir şifre gibidir; kimseyle paylaşmayın.",

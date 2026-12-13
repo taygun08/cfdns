@@ -8,7 +8,8 @@ neyin değişeceğini önce gösterir ve onaylarsanız güvenle değiştirir.
 [İş dosyası](docs/IS-DOSYASI.md) ·
 [Komutlar](docs/CLI.md)
 
-- **Toplu değişiklik:** "MX'i şu olan her alan adında DMARC'ı şu yap" gibi işleri tek seferde yapar.
+- **Toplu değişiklik:** "MX'i şu olan her alan adında DMARC'ı şu yap" gibi işleri tek seferde
+  yapar.
 - **Kurallar:** `EĞER … İSE …` biçiminde yazılır. Bir kayda bakıp başka bir kaydı değiştirebilir.
 - **Önce önizleme:** Siz `evet` yazmadan hiçbir şey değişmez.
 - **Kayıt ve geri alma:** Her değişiklik günlüğe yazılır, gerekirse geri alınır.
@@ -49,25 +50,35 @@ Kurulum programı yoktur. Rust, OpenSSL ya da Visual C++ paketi gerekmez.
 | Linux, ARM 64 bit (aarch64) | `cfdns-<sürüm>-aarch64-unknown-linux-musl.tar.gz` |
 
 1. Dosyayı [Releases sayfasından](https://github.com/taygun08/cfdns/releases/latest) indirin.
-2. Arşivi açın. Windows'ta: sağ tık › **Tümünü ayıkla**.
-3. Açılan klasörde bir terminal açın ve programı çalıştırın.
+2. Arşivi açıp programı çalıştırın (sisteminize göre aşağıda).
+3. Program sürümünü yazarsa kurulum tamamdır. Sıradaki adım aşağıdaki **İlk kullanım** bölümüdür.
 
-Linux ve macOS:
+**Linux ve macOS.** Terminali açın ve şunları sırayla yazın:
 
 ```bash
-tar -xzf cfdns-*.tar.gz
-cd cfdns-*/
-./cfdns tui
+cd ~/Downloads                         # dosyayı indirdiğiniz klasör
+tar -xzf cfdns-*.tar.gz                # arşivi açar
+cd cfdns-*/                            # açılan klasöre girer
+xattr -d com.apple.quarantine cfdns    # yalnız macOS; Linux'ta yazmayın
+./cfdns --version
 ```
 
-Windows (klasörde Shift + sağ tık › **Terminalde aç**):
+**Windows.**
+
+1. Zip dosyasına sağ tık › **Tümünü ayıkla** › **Ayıkla**.
+2. Açılan klasörün içinde aynı adlı ikinci bir klasör (`cfdns-<sürüm>-…`) vardır. Ona da girin:
+   `cfdns.exe`'yi gördüğünüz klasör doğru klasördür.
+3. O klasörde boş bir yere sağ tık:
+   - Windows 11: **Terminalde aç**
+   - Windows 10: **Shift** basılıyken sağ tık › **PowerShell penceresini burada aç**
+4. Şunu yazıp **Enter**'a basın:
 
 ```powershell
-.\cfdns.exe tui
+.\cfdns.exe --version
 ```
 
-> Program imzasızdır. macOS'ta önce `xattr -d com.apple.quarantine cfdns` çalıştırın; Windows
-> SmartScreen uyarısında **Ek bilgi › Yine de çalıştır** deyin.
+> Program imzasızdır. macOS'taki `xattr` satırı bu yüzden gerekir. Windows SmartScreen uyarı
+> verirse **Ek bilgi › Yine de çalıştır** deyin.
 
 İşlemcinizi bilmiyor musunuz? Programı her yerden çalıştırmak ya da indirilen dosyayı doğrulamak
 mı istiyorsunuz? Hepsi [docs/KURULUM.md](docs/KURULUM.md) içinde.
@@ -76,31 +87,55 @@ mı istiyorsunuz? Hepsi [docs/KURULUM.md](docs/KURULUM.md) içinde.
 
 ## İlk kullanım
 
+> **`cfdns` yazan her yerde:** Programı PATH'e eklemediyseniz (yani her klasörden çalışacak
+> şekilde kurmadıysanız) programın bulunduğu klasörde `./cfdns` yazın, Windows'ta `.\cfdns.exe`.
+> Her yerden çalıştırmak için: [docs/KURULUM.md](docs/KURULUM.md).
+
 ### 1. Cloudflare API token'ı oluşturun
 
 **Ne yapacaksınız:** Cloudflare panelinde, cfdns'in alan adlarınızı okuyup DNS kayıtlarını
-değiştirebileceği bir anahtar (token) oluşturacaksınız.
+değiştirebileceği bir anahtar (token) oluşturacaksınız. Program da kurulum ekranında aynı adımları
+gösterir.
 
-1. Cloudflare paneli › sağ üstte profil simgesi › **My Profile › API Tokens › Create Token**.
-2. **Create Custom Token** seçin.
-3. Şu izinleri ekleyin:
+1. [dash.cloudflare.com](https://dash.cloudflare.com) › sağ üstte kişi simgesi ›
+   **My Profile › API Tokens › Create Token**.
+2. **Edit zone DNS** satırında **Use template** deyin.
+3. **Permissions** bölümünde `Zone · DNS · Edit` satırı hazır gelir. **+ Add more** ile ikinci
+   satırı ekleyin:
 
    | Permissions | Seviye | Ne için |
    |-------------|--------|---------|
+   | `Zone` › `DNS` | **Edit** | Kayıtları okumak ve değiştirmek (hazır gelir) |
    | `Zone` › `Zone` | **Read** | Alan adlarını listelemek |
-   | `Zone` › `DNS` | **Edit** | Kayıtları okumak ve değiştirmek |
-   | `Account` › `Account Settings` | **Read** | İsteğe bağlı; yalnız `cfdns accounts` için |
+   | `Account` › `Account Settings` | **Read** | İsteğe bağlı: `cfdns accounts` ve arayüzdeki "Erişilen hesaplar" listesi |
 
 4. **Zone Resources:** `Include` › `All zones from an account` › hesabınız.
-5. **Create Token** deyin ve çıkan metni kopyalayın. Cloudflare onu bir daha göstermez.
+5. **Continue to summary** › **Create Token**.
+6. Çıkan uzun metni kopyalayın. Cloudflare onu bir daha göstermez. Bu bir şifre gibidir; kimseyle
+   paylaşmayın.
 
-Kısa yol: **Edit zone DNS** şablonunu seçip `Zone › Zone › Read` izni eklemek de aynı sonucu verir.
+### 2. Arayüzü açın ve hesabınızı tanıtın
 
-### 2. Hesabınızı tanıtın
+```bash
+./cfdns tui                            # Windows: .\cfdns.exe tui
+```
 
-**En kolayı:** `cfdns tui` yazın. Hesap yoksa program 3 adımlık bir kurulum açar ve token'ı sorar.
+İlk açılışta program 3 adımlık bir kurulum açar. Hesaba kısa bir ad verin (ör. `ornek`) ve token'ı
+yapıştırın (**Token'ı buraya yapıştıracağım** seçeneği). Bağlantı testi `✓ bağlı` derse hazırsınız.
 
-**Komut satırından:** token'ı bir ortam değişkenine koyun, profili ona bağlayın.
+- Ana menüde **↑↓** ve **Enter**, **1-6** tuşları ya da fare kullanılır.
+- Her düğmenin kısayolu parantez içinde yazar: `[ Önizle (P) ]`.
+- **F1** yardımı açar. **Esc** bir önceki ekrana döner.
+- Ana menüde **Q**, her ekranda **Ctrl+C** programdan çıkar; program önce sorar.
+- Pencere en az 80 sütun x 24 satır olmalıdır.
+
+Terminali hiç kullanmadıysanız adım adım anlatım:
+[docs/KULLANIM.md › Hiç terminal kullanmadıysanız](docs/KULLANIM.md#hiç-terminal-kullanmadıysanız).
+
+### Komut satırından hesap eklemek (isteğe bağlı)
+
+Token'ı ayar dosyasına yazmak istemiyorsanız onu bir ortam değişkenine koyun ve profili o değişkene
+bağlayın. Ayar dosyasına yalnız değişkenin **adı** yazılır.
 
 ```bash
 export CF_API_TOKEN_ORNEK='token-buraya'
@@ -114,22 +149,16 @@ $env:CF_API_TOKEN_ORNEK='token-buraya'
 .\cfdns.exe profiles verify ornek
 ```
 
-Ayar dosyasına yalnız değişkenin **adı** yazılır, token yazılmaz. Diğer yollar (token'ı dosyaya
-yazmak, birden fazla hesap) için: [docs/CLI.md › Profiller](docs/CLI.md#profiller).
+> `export` ve `$env:` yalnız o terminal penceresi açıkken geçerlidir. Pencereyi kapatınca cfdns
+> "token eksik" der. Kalıcı yapmak için:
+>
+> - Linux: `export` satırını `~/.bashrc` dosyasının sonuna ekleyin.
+> - macOS: `export` satırını `~/.zshrc` dosyasının sonuna ekleyin.
+> - Windows: `setx CF_API_TOKEN_ORNEK "token-buraya"` yazın ve yeni bir terminal açın.
+>
+> Bununla uğraşmak istemiyorsanız arayüzdeki **Token'ı buraya yapıştıracağım** yolunu seçin.
 
-### 3. Arayüzü açın
-
-```bash
-cfdns tui
-```
-
-- Ana menüde **↑↓** ve **Enter**, **1-6** tuşları ya da fare kullanılır.
-- Her düğmenin kısayolu parantez içinde yazar: `[ Önizle (P) ]`.
-- **F1** yardımı açar. **Q** ya da **Ctrl+C** çıkar; program önce sorar.
-- Pencere en az 80 sütun x 24 satır olmalıdır.
-
-Terminali hiç kullanmadıysanız adım adım anlatım:
-[docs/KULLANIM.md › Hiç terminal kullanmadıysanız](docs/KULLANIM.md#hiç-terminal-kullanmadıysanız).
+Birden fazla hesap ve diğer yollar: [docs/CLI.md › Profiller](docs/CLI.md#profiller).
 
 ---
 
@@ -177,7 +206,8 @@ on_missing = "create"            # yoksa: ekle
 on_duplicates = "collapse"       # birden çoksa: teke indir (fazlası SİLİNİR)
 ```
 
-Bu iş hazır olarak [`jobs/dmarc-standart.toml`](jobs/dmarc-standart.toml) dosyasında var.
+Aynı iş [`jobs/dmarc-standart.toml`](jobs/dmarc-standart.toml) dosyasında hazır durur. O dosya eski
+(tek kurallı) biçimde yazılmıştır; iki biçim de geçerlidir ve aynı sonucu verir.
 
 ```bash
 cfdns plan  --job jobs/dmarc-standart.toml   # önizleme; hiçbir şey değişmez

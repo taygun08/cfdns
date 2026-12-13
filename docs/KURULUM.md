@@ -36,14 +36,20 @@ Kurulum programı yoktur: arşivi açın, içindeki `cfdns` (Windows'ta `cfdns.e
 Linux sürümleri statik derlenmiştir. Her dağıtımda (Ubuntu, Debian, Fedora, Alpine, Arch…) çalışır.
 
 **Her arşivde şunlar var:** program, `README.md`, `LICENSE`, `config.example.toml` (örnek ayar
-dosyası), `jobs/` (örnek iş dosyaları) ve `docs/` (bu belgeler).
+dosyası) ve `jobs/` (örnek iş dosyaları). v0.1.0'dan sonraki sürümlerde `docs/` (bu belgeler) da
+pakete girer; o zamana kadar belgelerin güncel hali GitHub'daki `docs/` klasöründedir.
 
 ## Windows
 
-1. `…-x86_64-pc-windows-msvc.zip` dosyasını indirin. Sağ tık › **Tümünü ayıkla**.
-2. Açılan klasörde boş bir yere **Shift + sağ tık › Terminalde aç**. (Ya da Windows Terminal'i
-   açıp `cd` ile klasöre gidin.)
-3. Şunu yazıp Enter'a basın:
+1. `…-x86_64-pc-windows-msvc.zip` dosyasını indirin. Sağ tık › **Tümünü ayıkla** › **Ayıkla**.
+2. Açılan klasörün içinde aynı adlı ikinci bir klasör (`cfdns-<sürüm>-…`) vardır. Ona da girin:
+   `cfdns.exe`'yi gördüğünüz klasör doğru klasördür.
+3. O klasörde boş bir yere sağ tık:
+   - Windows 11: **Terminalde aç**
+   - Windows 10: **Shift** basılıyken sağ tık › **PowerShell penceresini burada aç**
+
+   (Ya da bir terminal açıp `cd` ile o klasöre gidin.)
+4. Şunu yazıp Enter'a basın:
 
 ```powershell
 .\cfdns.exe tui
@@ -87,6 +93,7 @@ xattr -d com.apple.quarantine cfdns     # Gatekeeper engelini kaldırır
 ## Linux
 
 ```bash
+cd ~/Downloads                  # dosyayı indirdiğiniz klasör
 # ARM'de x86_64 yerine aarch64 yazın
 tar -xzf cfdns-*-x86_64-unknown-linux-musl.tar.gz
 cd cfdns-*-x86_64-unknown-linux-musl

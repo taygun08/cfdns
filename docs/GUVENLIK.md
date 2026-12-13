@@ -31,7 +31,7 @@ cfdns toplu değişiklik yapar; bu yüzden her adımda yanlışlıkla bir şeyin
 - `@` gibi çok amaçlı adlarda TXT/SPF için "hangisi" (`select`) yazılmazsa iş geçersizdir; doğrulama
   TXT'leri sessizce ezilmez.
 - "Hangisi"ne tek başına `*` yazmak hatadır; ikinci bir DMARC kaydı eklenmesini önler.
-- Ayrıntılar: [IS-DOSYASI.md › Hangisi](IS-DOSYASI.md#hangisi-fark-etmez-ve-tek-amaçlı-adlar) ve
+- Ayrıntılar: [IS-DOSYASI.md › Hangisi](IS-DOSYASI.md#hangi-kayıt-güncellenir-select-fark-etmez-ve-tek-amaçlı-adlar) ve
   [Yıldız uyarısı](IS-DOSYASI.md#yıldız-uyarısı).
 
 ## Her değişiklik günlüğe yazılır
@@ -57,8 +57,9 @@ cfdns toplu değişiklik yapar; bu yüzden her adımda yanlışlıkla bir şeyin
 - Önerilen yol token'ı ortam değişkeninde tutmaktır; ayar dosyasına yalnız değişkenin adı yazılır.
 - Token ayar dosyasına yazılırsa Linux/macOS'ta dosya izni `600` yapılır. Dosya başkalarınca
   okunabilir durumdaysa `cfdns` uyarı verir (Windows'ta bu denetim yapılmaz).
-- Token'ı yalnız gereken izinlerle oluşturun: `Zone › Zone › Read` ve `Zone › DNS › Edit`, tek bir
-  hesabın zone'larıyla sınırlı. Global API Key desteklenir ama önerilmez.
+- Token'ı yalnız gereken izinlerle oluşturun: `Zone › Zone › Read` ve `Zone › DNS › Edit`; Zone
+  Resources'ta `All zones from an account` ile tek bir hesabın alan adlarıyla sınırlı. Global API
+  Key desteklenir ama önerilmez.
 - Canlı deneme kayıtları yalnızca izninizle ve yalnızca okuyarak alır. Önbellek bellekte kalır,
   diske yazılmaz.
 

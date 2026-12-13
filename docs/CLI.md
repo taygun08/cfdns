@@ -77,7 +77,8 @@ README'nin "İlk kullanım" bölümündedir ([README.md](../README.md)).
 # Profil ekle (ayar dosyasına yalnız değişkenin ADI yazılır)
 cfdns profiles add ornek --token-env CF_API_TOKEN_ORNEK
 
-# Token'ı kabuğa verin (ör. ~/.zshrc ya da bir secret manager)
+# Token'ı terminale verin. Kalıcı olması için bu satırı
+# ~/.bashrc (macOS'ta ~/.zshrc) dosyasının sonuna ekleyin.
 export CF_API_TOKEN_ORNEK='...'
 
 # Doğrula
@@ -238,10 +239,13 @@ less ~/.local/share/cfdns/changes.log
 
 `log -n` varsayılanı: genel günlükte 50 kayıt, `--run` ile run'ın tamamı.
 
-Örnek günlük satırı:
+Örnek günlük satırı (dosyada tek satırdır; burada okunsun diye bölündü):
 
 ```text
-2026-12-11T10:00:00Z [20261211T100000Z-dmarc-standart] ornek ornek.com UPDATE done TXT _dmarc.ornek.com "v=DMARC1; p=reject" -> "v=DMARC1; p=none; sp=none; adkim=r; aspf=r" (id=abc123)
+2026-12-11T10:00:00Z [20261211T100000Z-dmarc-standart] ornek ornek.com
+  UPDATE done TXT _dmarc.ornek.com
+  "v=DMARC1; p=reject" -> "v=DMARC1; p=none; sp=none; adkim=r; aspf=r"
+  (id=abc123)
 ```
 
 ### 5. Geri alma (gerekirse)
@@ -311,7 +315,8 @@ Varsayılan kök için [Dosya yerleri](#dosya-yerleri) tablosuna bakın.
 
 ```text
 ~/.local/share/cfdns/
-  changes.jsonl      # TÜM run'ların birleşik kaydı (append-only, satır başına JSON)
+  changes.jsonl      # TÜM run'ların birleşik kaydı (yalnız eklenir;
+                     #   satır başına bir JSON)
   changes.log        # aynı bilginin insan-okur hali (grep dostu)
   runs/<run_id>/
     job.toml         # çalışan iş tanımı

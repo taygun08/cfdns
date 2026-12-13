@@ -107,7 +107,7 @@ Adımlar (tarayıcıda):
 • dash.cloudflare.com → sağ üstteki kişi simgesi → My Profile (Profilim) → API Tokens.
 • Create Token → \"Edit zone DNS\" şablonunda Use template.
 • Permissions (İzinler): Zone · DNS · Edit ve Zone · Zone · Read. İkincisi yoksa + Add more ile ekleyin.
-• Zone Resources: Include · All zones (tüm alan adları).
+• Zone Resources: Include · All zones from an account · hesabınız (yalnız o hesabın alan adları).
 • Continue to summary → Create Token → görünen uzun metni KOPYALAYIN (bir daha gösterilmez).
 İsteğe bağlı: \"Erişilen hesaplar\" listesi için Account · Account Settings · Read izni.
 Hesaba ait token (Account API Tokens) kullanıyorsanız sonraki adımda Gelişmiş seçenekler › Account ID alanını doldurun.

@@ -21,7 +21,7 @@ dosyayı kendisi yazar; elle de yazabilirsiniz.
 - [Yer tutucular](#yer-tutucular)
 - [Eşleşme: content ve select](#eşleşme-content-ve-select)
 - [Upsert: yoksa, birden çoksa](#upsert-yoksa-birden-çoksa)
-- [Hangisi: fark etmez ve tek amaçlı adlar](#hangisi-fark-etmez-ve-tek-amaçlı-adlar)
+- [Hangi kayıt güncellenir (select): fark etmez ve tek amaçlı adlar](#hangi-kayıt-güncellenir-select-fark-etmez-ve-tek-amaçlı-adlar)
 - [Yıldız uyarısı](#yıldız-uyarısı)
 - [Örnekler](#örnekler)
 - [Eski biçim](#eski-biçim)
@@ -73,62 +73,73 @@ Arayüzdeki karşılıklar:
 Tüm alanlar, açıklamalarıyla. Yorum satırları (`#`) dosyada kalabilir.
 
 ```toml
-name = "ornek-is"               # zorunlu — log'larda ve run_id'de görünür
-description = "..."             # opsiyonel
-account = "ornek"               # zorunlu — config profil adı (--profile ezer)
-account_id = "0123456789abcdef" # opsiyonel — tek hesaba kısıtla (profil account_id'sini ezer)
+name = "ornek-is"               # zorunlu — günlükte ve run_id'de görünür
+description = "..."             # isteğe bağlı
+account = "ornek"               # zorunlu — ayar dosyasındaki profil adı
+                                #   (--profile verilirse onun yerine geçer)
+# isteğe bağlı — yalnız bu Cloudflare hesabı
+#   (profildeki account_id yerine geçer)
+account_id = "0123456789abcdef"
 
 [zones]                         # TÜM kurallar için varsayılan kapsam
-include = ["*"]                 # glob listesi: "*", "*.com.tr", "ornek.com" (varsayılan ["*"])
+# desen listesi: "*" hepsi, "*.com.tr" .com.tr ile bitenler,
+#   "ornek.com" yalnız o alan adı
+include = ["*"]                 # varsayılan ["*"]
 exclude = ["test-*.com"]        # hariç tutulacaklar
-active_only = true              # sadece 'active' zone'lar (varsayılan true)
+active_only = true              # yalnız etkin alan adları (varsayılan)
 
 [[rules]]                       # 0..n kural, sırayla
-name = "DMARC standardı"        # opsiyonel — plan notlarında görünür
+name = "DMARC standardı"        # isteğe bağlı — plan notlarında görünür
 enabled = true                  # varsayılan true
 # match: all = koşulların HEPSİ (VE, varsayılan) | any = EN AZ BİRİ (VEYA)
 match = "all"
-zones = { include = ["*.com.tr"], exclude = [] }   # opsiyonel — yoksa [zones]
+# isteğe bağlı — yoksa yukarıdaki [zones] geçerli
+zones = { include = ["*.com.tr"], exclude = [] }
 
-[[rules.conditions]]            # 0..n koşul (koşulsuz kural her alan adında sağlanır)
+# 0..n koşul (koşulsuz kural her alan adında sağlanır)
+[[rules.conditions]]
 type = "MX"                     # kayıt tipi
-name = "@"                      # isim deseni (aşağıya bakın); varsayılan "@"
+name = "@"                      # ad deseni (aşağıya bakın); varsayılan "@"
 # quantifier: any = en az biri | all = hepsi (en az 1 kayıt)
 #   | none = hiçbiri ("böyle kayıt YOK")
 quantifier = "any"
 content = { mode = "exact", value = "mail.example.net", case_sensitive = false }
 
 [[rules.actions]]
-kind = "upsert"                 # (type,name) altındaki kaydı content'e getir; yoksa oluştur
+# upsert: bu tip ve addaki kaydı content değerine getir; yoksa oluştur
+kind = "upsert"
 type = "TXT"
-name = "_dmarc"                 # SOMUT isim (desen olamaz); yer tutucu kullanılabilir
+# tam ad olmalı (desen olamaz); yer tutucu kullanılabilir
+name = "_dmarc"
 content = "v=DMARC1; p=none; rua=mailto:dmarc@{zone}"
-# select: hangi mevcut kayıtlar "sahiplenilir". any = "fark etmez".
+# select (hangisi): mevcut kayıtlardan hangileri güncellenir.
+#   any = "fark etmez".
 # TXT'de yazılmazsa any sayılır, ama yalnız _dmarc gibi tek amaçlı adlarda.
 select = { mode = "any" }
 on_missing = "create"           # create | skip
 # on_duplicates: conflict (varsayılan) | update_all
 #   | collapse = teke indir: biri kalır, diğerleri SİLİNİR
 on_duplicates = "collapse"
-# ttl: opsiyonel; yoksa güncellemede mevcut korunur, oluşturmada auto (1)
+# ttl: isteğe bağlı; yoksa güncellemede mevcut korunur, oluşturmada auto (1)
 ttl = 3600
-comment = "cfdns"               # opsiyonel
-# proxied = false               # opsiyonel; sadece A/AAAA/CNAME
-# priority = 10                 # opsiyonel; MX/SRV
-# for_each = 1                  # opsiyonel; aşağıya bakın
+comment = "cfdns"               # isteğe bağlı
+# proxied = false               # isteğe bağlı; yalnız A/AAAA/CNAME
+# priority = 10                 # isteğe bağlı; MX/SRV
+# for_each = 1                  # isteğe bağlı; aşağıya bakın
 
 [[rules.actions]]
-kind = "replace"                # select ile eşleşen kayıtların içeriğini değiştir
+# replace: select ile eşleşen kayıtların içeriğini değiştir
+kind = "replace"
 type = "MX"
-name = "@"                      # opsiyonel desen; yoksa tüm zone
+name = "@"                      # isteğe bağlı desen; yoksa tüm alan adı
 select = { mode = "exact", value = "eski-mx.ornek.com" }
 content = "yeni-mx.ornek.com"   # ayrıca {old} ve (regex select'te) {1}..{9}
-ttl = 300                       # opsiyonel
+ttl = 300                       # isteğe bağlı
 
 [[rules.actions]]
 kind = "delete"                 # select ile eşleşen kayıtları sil
 type = "TXT"
-name = "@"                      # opsiyonel desen; yoksa tüm zone
+name = "@"                      # isteğe bağlı desen; yoksa tüm alan adı
 select = { mode = "contains", value = "eski-dogrulama=" }
 ```
 
@@ -251,7 +262,7 @@ Aynı adda `select`'e uymayan diğer kayıtlara (ör. başka TXT'ler) dokunulmaz
 
 ---
 
-## Hangisi: fark etmez ve tek amaçlı adlar
+## Hangi kayıt güncellenir (select): fark etmez ve tek amaçlı adlar
 
 **Tek amaçlı adlar** yalnız tek bir işin TXT'sini taşır:
 

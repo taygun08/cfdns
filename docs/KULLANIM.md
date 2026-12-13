@@ -41,9 +41,10 @@ Bu bölüm programı açmaktan ilk değişikliği geri almaya kadar her adımı 
    - Linux: "Terminal"
    - macOS: Uygulamalar › İzlenceler › Terminal
    - Windows: "Terminal" (Windows Terminal)
-2. `cfdns` yazıp **Enter**'a basın. Program PATH'te değilse, bulunduğu klasörde `./cfdns`
-   (Windows'ta `.\cfdns.exe`) yazın.
-3. Çıkmak için her zaman **Q** (ana menüde) ya da **Ctrl+C** kullanabilirsiniz. Program önce sorar.
+2. Programın bulunduğu klasöre gidin ve `./cfdns` (Windows'ta `.\cfdns.exe`) yazıp **Enter**'a
+   basın. Programı her yerden çalışacak şekilde kurduysanız (bkz. [KURULUM.md](KURULUM.md))
+   yalnız `cfdns` yazmanız yeter.
+3. Çıkmak için ana menüde **Q**, her ekranda **Ctrl+C** kullanabilirsiniz. Program önce sorar.
 
 ### 1. Kurulum (yalnızca ilk açılışta)
 
@@ -72,9 +73,11 @@ hangi adımda olduğunuzu söyler (`1 / 3 ━━━───`).
 **Token oluşturun (2/3).** Ekrandaki adımları tarayıcıda izleyin:
 
 1. dash.cloudflare.com › sağ üstte kişi simgesi › **My Profile** › **API Tokens** › **Create Token**.
-2. **"Edit zone DNS"** şablonunu seçin.
-3. İzinler: **Zone · DNS · Edit** ve **Zone · Zone · Read**. Kapsam: **All zones**.
-4. **Create Token** deyin. Çıkan uzun metni kopyalayın; Cloudflare onu bir daha göstermez.
+2. **"Edit zone DNS"** satırında **Use template**.
+3. İzinler: **Zone · DNS · Edit** hazır gelir; **+ Add more** ile **Zone · Zone · Read** ekleyin.
+4. **Zone Resources:** Include · **All zones from an account** · hesabınız.
+5. **Continue to summary** › **Create Token**. Çıkan uzun metni kopyalayın; Cloudflare onu bir
+   daha göstermez.
 
 Küçük pencerede bu metin kaydırılır.
 
@@ -82,8 +85,8 @@ Küçük pencerede bu metin kaydırılır.
 
 | Yol | Ne olur |
 |-----|---------|
-| **Token'ı buraya yapıştıracağım** | Ekranda yalnızca `********` görünür. Token ayar dosyasına yalnız sizin okuyabileceğiniz izinle yazılır. |
-| **Ortam değişkeninden** (önerilen) | Token dosyaya yazılmaz. `Q` ile çıkın, token'ı değişkene verin, `cfdns`'i yeniden açın (komutlar aşağıda). |
+| **Token'ı buraya yapıştıracağım** (en kolayı) | Ekranda yalnızca `********` görünür. Token ayar dosyasına yalnız sizin okuyabileceğiniz izinle yazılır. |
+| **Ortam değişkeninden** | Token dosyaya yazılmaz. `Q` ile çıkın, token'ı değişkene verin, `cfdns`'i yeniden açın (komutlar aşağıda). |
 
 ```bash
 export CF_API_TOKEN_ORNEK='<token>'
@@ -94,6 +97,11 @@ cfdns
 $env:CF_API_TOKEN_ORNEK='<token>'
 .\cfdns.exe
 ```
+
+> `export` ve `$env:` yalnız o terminal penceresi açıkken geçerlidir; pencereyi kapatınca cfdns
+> "token eksik" der. Kalıcı yapmak için Linux'ta `export` satırını `~/.bashrc`, macOS'ta
+> `~/.zshrc` dosyasının sonuna ekleyin; Windows'ta `setx CF_API_TOKEN_ORNEK "<token>"` yazıp yeni
+> bir terminal açın.
 
 Seçeneklerin üzerindeyken **←→** ya da **↑↓** seçer. Yazmaya başlarsanız yazdığınız, seçili yöntemin
 kutusuna gider.
@@ -133,6 +141,8 @@ kutusuna gider.
 
 ### 3. İşi yazın (Adım 1/4, iş düzenleyici)
 
+Ekranda **K1** = kuralın 1. koşulu (EĞER kısmı), **E1** = 1. eylemi (İSE kısmı) demektir.
+
 `1 Yeni iş: kural yaz` iş düzenleyiciyi açar. Panelde başlangıç noktaları listelenir; ilki
 **Boş kural**dır. Seçtiğiniz yalnızca BİR kural ekler ve her parçası sonradan değişir.
 
@@ -143,7 +153,7 @@ kutusuna gider.
 | Çapraz: X ise Y'yi ayarla | Bir kayda bak (K1), başka bir kaydı ayarla (E1) |
 | Bulunan her kayıt için … | K1'in bulduğu her kayda ayrı değişiklik (`{match.sub}`) |
 | DMARC'ı standartlaştır | `_dmarc`'ta hangisi [değeri ne olursa], birden çoksa [ilkini güncelle, diğerlerini SİL]. `jobs/dmarc-standart.toml` ile aynı. |
-| SPF'i güncelle / MX sunucusunu değiştir / Kayıt sil | v1 şablonlarının kural karşılıkları |
+| SPF'i güncelle / MX sunucusunu değiştir / Kayıt sil | Sık yapılan bu işler için hazır doldurulmuş tek kural |
 | Yalnız bul (rapor) | Eylemsiz kural: kimde var, listeler |
 
 **Yürüyüş.** Bir başlangıç noktası seçince boş parçaların pencereleri sırayla açılır:
@@ -155,9 +165,7 @@ kutusuna gider.
 - Alt satırdaki ipucu Enter'ın o anda ne yaptığını yazar (kapsam listesinde
   `Space işaretle · Enter tamam`).
 
-Örnek: "herhangi bir alan adında A kaydı 203.0.113.10 ise 198.51.100.20 yap":
-`1`, `↓` `Enter` (A kaydı IP'sini değiştir), eski IP'yi yaz `Enter`, `Enter` (seçim K1'deki
-değerle dolu gelir), yeni IP'yi yaz `Enter`, `P` (önizle).
+Tuş tuş örnekler: [Kendi kuralınızı kurun](#kendi-kuralınızı-kurun).
 
 "ornek.com.tr'de A @ = X ise TXT'yi Y yap" (çapraz kural) için **Çapraz** başlangıç noktası sırayla
 kapsamı, K1 değerini, yeni TXT değerini ve "hangisi" seçimini sorar.
@@ -175,7 +183,7 @@ kapsamı, K1 değerini, yeni TXT değerini ve "hangisi" seçimini sorar.
 ┃      hangisi [? seçin] · yoksa [ekle] · birden çoksa [çakışma say]           ┃
 ┃      ⚠ "Fark etmez": bu addaki TÜM TXT'ler (SPF, doğrulama kayıtları …) yeni ┃
 ┃      değere getirilir; yalnız birini kastettiyseniz "hangisi"ni daraltın.    ┃
-┃      [ Öneri: "v=spf1" ile başlayan ]                                         ┃
+┃      [ Öneri: "v=spf1" ile başlayan ]                                        ┃
 ┗[+ Koşul (K)]━[+ Eylem (E)]━[Kopyala]━[Sil]━━━━━━━━━━━━━━━━━━━━━━ ✓ geçerli ┛
 ```
 
@@ -380,7 +388,6 @@ vardır (`Ana menü › Geçmiş`).
 ┃ ── alpha.com.tr · neden? ────────────────────                                ┃
 ┃ K1: herhangi bir addaki A kayıtlarından en az biri tam olarak 1.2.3.4 → EVET ┃
 ┃ (bulunan: @=10.0.0.1, www=1.2.3.4)                                           ┃
-┃ ✓ 3 eşleşti · ~ 4 güncellenecek · Kesin sonuç [ Önizle ]'de (kayıtlar        ┃
 ```
 
 Kayıtlar okunduktan sonra değer pencereleri hesaptaki değerleri önerir
@@ -427,6 +434,7 @@ gelir, yazdığınız onun yerine geçer. Sonra önizleme, `A` + `evet` ile onay
 2. `↓` `↓` `↓` `Enter` (**Bulunan her kayıt için …**).
 3. K1 değeri: `1.2.3.4`.
 4. Yeni değer: `eski-ip={match.content}`.
+5. "hangisi": değerden önerilen `"eski-ip=" ile başlayan` gelir, `Enter`.
 
 ```text
 ┃ K1 [her ad] adlı [A] kayıtlarından [en az biri] [tam olarak 1.2.3.4] ise     ┃
@@ -471,7 +479,8 @@ Aynı işe bir rapor kuralı da eklenebilir:
 
 ```text
 İŞ (jobs/<ad>.toml)           ad, açıklama, hesap, Account ID, varsayılan kapsam
-└─ KURALLAR (sıralı)          her biri: ad, ● açık / ○ kapalı, kendi kapsamı (isteğe bağlı)
+└─ KURALLAR (sıralı)          her biri: ad, ● açık / ○ kapalı,
+   │                          kendi kapsamı (isteğe bağlı)
    └─ Kural n
       ├─ EĞER [kapsam]                         boşsa işin kapsamı
       ├─ K1..Km  koşul satırları, [VE]/[VEYA]
@@ -499,7 +508,7 @@ Desenler, yer tutucular ve örnekler: [IS-DOSYASI.md](IS-DOSYASI.md). Arayüzde 
 |---|---|---|
 | Kurulum 1-3 / Bağlantı testi | İlk açılışta hesap kurulumu (adım göstergeli paneller) | Yalnız ayar dosyası |
 | Ana menü | 1-6 seçenek, "Nasıl çalışır", son işlem; geniş pencerede hesap özeti | Hayır |
-| 1 İş düzenleyici | Serbest kural yazımı ([ayrıntı](#iş-düzenleyicide-neler-var)); Cümle/Tablo/Canlı/TOML | Hayır (Kaydet yalnız dosya yazar) |
+| 1 İş düzenleyici | Serbest kural yazımı ([ayrıntı](#düzenleyicide-neler-var)); Cümle/Tablo/Canlı/TOML | Hayır (Kaydet yalnız dosya yazar) |
 | 2 Kayıtlı işlerim | `jobs/` içindeki işler, kural sayısı, "Bu iş ne yapar?", başka dosya aç, örnek dosya yaz | Hayır |
 | 3 Alan adlarım | Alan adları tablosu, durumları, e-posta (MX) sunucuları ve dağılımı; satırdan DMARC işi | Hayır |
 | 4 DNS kaydı ara | Tüm alan adlarında tip/ad/alan adı deseni/içerik ile arama, JSON'a kaydetme, kayıttan kural | Hayır |
@@ -510,7 +519,7 @@ Desenler, yer tutucular ve örnekler: [IS-DOSYASI.md](IS-DOSYASI.md). Arayüzde 
 | 6 Cloudflare hesapları | Hesap tablosu, ekle/düzenle, bağlantı testi, token'ın gördüğü Cloudflare hesapları | Yalnız ayar dosyası |
 | Yardım (F1) | Konular: Bu ekran, Kurallar, Parçalar, Desenler, Yer tutucular, Sözlük, Tuşlar ve fare, Güvenlik, Sık sorulanlar, Ayarlar | Hayır |
 
-### İş düzenleyicide neler var
+### Düzenleyicide neler var
 
 - **Kurallar:** sıra, aç/kapa, kapsam.
 - **Koşullar:** birden fazla koşul, VE/VEYA, tip, ad deseni, tam/başlar/içerir/regex, harf

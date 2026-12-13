@@ -101,15 +101,37 @@ fn dmarc_ornekleri_jobs_dosyasiyla_ayni_kurali_uretir() {
     }
 }
 
-/// GitHub'in baslik capasi: kucuk harf; harf, rakam, bosluk, `-` ve `_` disindakiler silinir;
-/// bosluklar `-` olur.
+/// GitHub'in baslik capasi: kucuk harf; harf, rakam, birlesik isaret, bosluk, `-` ve `_`
+/// disindakiler silinir; bosluklar `-` olur. GitHub birlesik isaretleri (`\p{M}`) tutar:
+/// "İ" kucuk harfe "i" + U+0307 olarak iner ve U+0307 capada kalir. Bu yuzden "İ" iceren
+/// basliga "i" ile yazilmis bir baglanti GitHub'da calismaz; test de bunu yakalamali.
 fn capa(baslik: &str) -> String {
     baslik
         .to_lowercase()
         .chars()
-        .filter(|c| c.is_alphanumeric() || *c == ' ' || *c == '-' || *c == '_')
+        .filter(|c| {
+            c.is_alphanumeric() || birlesik_isaret(*c) || *c == ' ' || *c == '-' || *c == '_'
+        })
         .map(|c| if c == ' ' { '-' } else { c })
         .collect()
+}
+
+/// Birlesik (combining) isaret mi? Belgelerde gecebilecek bloklar yeterli.
+fn birlesik_isaret(c: char) -> bool {
+    matches!(c, '\u{0300}'..='\u{036F}' | '\u{1AB0}'..='\u{1AFF}' | '\u{1DC0}'..='\u{1DFF}'
+        | '\u{20D0}'..='\u{20FF}' | '\u{FE20}'..='\u{FE2F}')
+}
+
+#[test]
+fn capa_github_ile_ayni() {
+    assert_eq!(capa("Kural kavramı"), "kural-kavramı");
+    assert_eq!(
+        capa("Eşleşme: content ve select"),
+        "eşleşme-content-ve-select"
+    );
+    // "İ" -> "i" + U+0307; GitHub U+0307'yi siler degil, tutar.
+    assert_eq!(capa("İş düzenleyici"), "i\u{307}ş-düzenleyici");
+    assert_ne!(capa("İş düzenleyici"), "iş-düzenleyici");
 }
 
 /// Kod bloklari disindaki basliklarin capalari.
