@@ -14,7 +14,7 @@ Kurulum programı yoktur: arşivi açın, içindeki `cfdns` (Windows'ta `cfdns.e
 | Linux — aarch64 / arm64 (her dağıtım, statik) | `cfdns-{{VERSION}}-aarch64-unknown-linux-musl.tar.gz` |
 | Doğrulama | `SHA256SUMS.txt` |
 
-Her arşivde: program, `README.md`, `LICENSE`, `config.example.toml` (örnek ayar) ve `jobs/` (örnek iş dosyaları).
+Her arşivde: program, `README.md`, `LICENSE`, `config.example.toml` (örnek ayar), `jobs/` (örnek iş dosyaları) ve `docs/` (ayrıntılı belgeler).
 
 ## Kurulum
 
@@ -54,7 +54,7 @@ Program imzasızdır; `xattr` satırı olmadan macOS "geliştirici doğrulanamad
 - `cfdns tui` (ya da yalnızca `cfdns`): etkileşimli arayüz. Hesap yoksa 3 adımlık kurulum Cloudflare API token'ı oluşturmayı ve hesabı tanıtmayı adım adım anlatır.
 - `cfdns --version`, `cfdns --help`: sürüm ve komutlar.
 - Ayar dosyası: Linux `~/.config/cfdns/config.toml`, macOS `~/Library/Application Support/cfdns/config.toml`, Windows `%APPDATA%\cfdns\config.toml` (`CFDNS_CONFIG` ile değiştirilebilir).
-- Ayrıntılı kullanım: arşivdeki `README.md` ya da https://github.com/taygun08/cfdns#readme
+- Ayrıntılı kullanım: arşivdeki `README.md` ve `docs/` klasörü ya da https://github.com/taygun08/cfdns#readme
 
 ## SHA256 doğrulama
 

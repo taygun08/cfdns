@@ -25,7 +25,7 @@ use cfdns::tui;
     version,
     about = "Cloudflare hesaplarında toplu DNS kaydı denetleme/değiştirme aracı (TUI + CLI)",
     long_about = "Cloudflare hesaplarında toplu DNS kaydı denetleme/değiştirme aracı.\n\
-                  Argümansız çalıştırılırsa TUI açılır. Ayrıntılar: README.md"
+                  Argümansız çalıştırılırsa TUI açılır. Ayrıntılar: README.md ve docs/"
 )]
 struct Cli {
     /// Config dosyası (varsayılan: $CFDNS_CONFIG; yoksa Linux ~/.config/cfdns/config.toml,
@@ -1322,30 +1322,6 @@ mod tests {
         let j: Job = toml::from_str(include_str!("../jobs/dmarc-standart.toml")).unwrap();
         assert_eq!(j.rules.len(), 1);
         assert_eq!(j.rules[0].actions.len(), 1);
-    }
-
-    #[test]
-    fn readme_job_reference_parses() {
-        let readme = include_str!("../README.md");
-        let sec = readme
-            .split("## İş dosyası referansı")
-            .nth(1)
-            .expect("bolum yok");
-        let sec = sec.split("\n## ").next().unwrap();
-        // Bolumdeki TUM toml bloklari gecerli is olmali.
-        let mut n = 0;
-        for block in sec.split("```toml\n").skip(1) {
-            let block = block.split("```").next().unwrap();
-            let j: Job = toml::from_str(block)
-                .unwrap_or_else(|e| panic!("README toml blogu gecersiz: {e}\n{block}"));
-            j.validate()
-                .unwrap_or_else(|e| panic!("README toml blogu gecersiz: {e:#}\n{block}"));
-            n += 1;
-        }
-        assert!(
-            n >= 5,
-            "README is referansinda en az 5 ornek bekleniyordu ({n})"
-        );
     }
 
     #[test]

@@ -13,7 +13,7 @@ use crate::journal;
 use crate::model::{normalize_content, normalize_name, DnsRecord, Zone};
 
 /// `cfdns job new` ve TUI "Örnek dosya yaz" ile yazilan yorumlu ornek is (kurallar bicimi).
-pub const JOB_TEMPLATE: &str = r#"# cfdns iş tanımı (job). Tüm alanlar: README.md -> "İş dosyası referansı"
+pub const JOB_TEMPLATE: &str = r#"# cfdns iş tanımı (job). Tüm alanlar: docs/IS-DOSYASI.md
 #
 # Akış: cfdns plan --job bu-dosya.toml   (dry-run, hiçbir şey değişmez)
 #       cfdns apply --job bu-dosya.toml  (onay ister, her değişiklik loglanır)
