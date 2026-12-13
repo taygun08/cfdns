@@ -1,0 +1,27 @@
+# for_each: eylem, koşulun EŞLEŞTİRDİĞİ HER KAYIT için ayrı uygulanır.
+# "A kaydı 203.0.113.10 olan her isim için, aynı isimdeki TXT kaydını işaretle."
+# www, api ve apex'te A 203.0.113.10 varsa -> www, api ve @ için üç ayrı TXT upsert.
+# Yer tutucular (yalnızca for_each ile):
+#   {match.name}    eşleşen kaydın tam adı (www.ornek.com)
+#   {match.sub}     zone'a göreli adı (www; apex için "@")
+#   {match.content} eşleşen kaydın içeriği (203.0.113.10)
+#   {match.type}    eşleşen kaydın tipi (A)
+name = "her-eslesme"
+description = "A 203.0.113.10 olan her isim için aynı isimde TXT işareti"
+account = "ornek"
+
+[[rules]]
+name = "eski IP işaretle"
+
+[[rules.conditions]]
+type = "A"
+name = "*"
+content = { mode = "exact", value = "203.0.113.10" }
+
+[[rules.actions]]
+kind = "upsert"
+type = "TXT"
+name = "{match.sub}"
+content = "tasinacak-ip={match.content} zone={zone}"
+select = { mode = "prefix", value = "tasinacak-ip=" }
+for_each = 1                   # 1 = bu kuraldaki 1. koşul

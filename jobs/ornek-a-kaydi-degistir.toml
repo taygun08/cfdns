@@ -1,0 +1,30 @@
+# Herhangi bir alan adında, herhangi bir isimdeki A kaydı 203.0.113.10 ise 198.51.100.20 yap.
+# - Zaten 198.51.100.20 olan kayıtlar "değişiklik yok" (NoChange) olarak raporlanır.
+# - Başka değerdeki A kayıtlarına dokunulmaz.
+name = "a-kaydi-degistir"
+description = "Tüm alan adlarında A 203.0.113.10 -> 198.51.100.20 (tüm isimler)"
+account = "ornek"
+
+[zones]
+include = ["*"]
+exclude = []
+active_only = true
+
+[[rules]]
+name = "A taşıma"
+match = "all"
+
+# Koşul: zone'da (herhangi bir isimde) değeri 203.0.113.10 olan A kaydı var.
+# Koşul olmadan da çalışır; burada raporda hangi alan adlarının eşleştiğini görmek için var.
+[[rules.conditions]]
+type = "A"
+name = "*"                     # "*" = zone'daki her isim (apex dahil)
+quantifier = "any"
+content = { mode = "exact", value = "203.0.113.10" }
+
+[[rules.actions]]
+kind = "replace"
+type = "A"
+name = "*"                     # tüm isimler; yalnız www için: "www", apex için: "@"
+select = { mode = "exact", value = "203.0.113.10" }
+content = "198.51.100.20"

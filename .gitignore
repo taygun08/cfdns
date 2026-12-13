@@ -1,0 +1,18 @@
+target/
+
+# Yerel calisma dosyalari: README komutlari ve TUI bunlari calisma klasorune yazabilir.
+# Gercek alan adlari, hesap adlari ya da token icerebilirler; depoya girmemeli.
+/*.json
+/*.log
+/logs/
+/.env
+/token*.txt
+/config.toml
+/*.toml
+!/Cargo.toml
+!/config.example.toml
+
+# TUI'de kaydedilen isler jobs/ altina duser; yalniz depodaki ornekler izlenir.
+/jobs/*
+!/jobs/dmarc-standart.toml
+!/jobs/ornek-*.toml

@@ -1,0 +1,29 @@
+# MX kaydi mail.example.net olan tum zone'larda DMARC kaydini standartlastir.
+name = "dmarc-standart"
+description = "MX=mail.example.net olan domainlerde _dmarc TXT -> p=none relaxed (_dmarc'ta ne varsa guncellenir, birden fazlaysa teke indirilir)"
+account = "ornek"
+
+[zones]
+include = ["*"]
+exclude = []
+active_only = true
+
+[[conditions]]
+type = "MX"
+name = "@"
+quantifier = "any"
+content = { mode = "exact", value = "mail.example.net" }
+
+[[actions]]
+kind = "upsert"
+type = "TXT"
+name = "_dmarc"
+content = "v=DMARC1; p=none; sp=none; adkim=r; aspf=r"
+# "hangisi = fark etmez": _dmarc adi yalniz DMARC icindir; buradaki TXT ne olursa olsun
+# (eski politika, bozuk/eski not) yeni degere getirilir. Yalniz _dmarc, _mta-sts, _smtp._tls,
+# <secici>._domainkey gibi tek amacli adlarda kullanin; @'da SPF/dogrulama TXT'lerini ezer.
+select = { mode = "any" }
+on_missing = "create"        # DMARC yoksa olustur (istemezsen: "skip")
+# Birden fazla TXT varsa teke indir: istenen degerdeki (yoksa ilk v=DMARC1) kayit kalir,
+# DIGERLERI SILINIR — _dmarc'taki DMARC olmayan TXT'ler de (iki kayit DMARC'i gecersiz kilar).
+on_duplicates = "collapse"

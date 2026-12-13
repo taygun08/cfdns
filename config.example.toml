@@ -1,0 +1,32 @@
+# cfdns yapılandırma örneği
+#
+# Varsayılan konum: ~/.config/cfdns/config.toml
+# (CFDNS_CONFIG ortam değişkeni ya da --config ile değiştirilebilir)
+#
+# Kimlik bilgisi öncelik sırası (profil başına):
+#   1. api_token            (düz metin — dosya izni 600 olmalı)
+#   2. api_token_env        (token'ı okuyacağı ortam değişkeninin ADI — önerilen)
+#   3. email + api_key / api_key_env   (Global API Key — önerilmez)
+#   4. CF_API_TOKEN_<PROFIL_ADI_BUYUK> ortam değişkeni (son çare, örn. CF_API_TOKEN_ORNEK)
+# Boş string olan ortam değişkenleri yok sayılır.
+
+# Değişiklik loglarının kökü (varsayılan: ~/.local/share/cfdns)
+# log_dir = "/home/kullanici/cfdns-logs"
+
+# Aynı anda çalışan Cloudflare API isteği sayısı (1-16, varsayılan 4)
+# concurrency = 4
+
+[accounts.ornek]
+description = "Örnek Ltd. Cloudflare hesabı"
+api_token_env = "CF_API_TOKEN_ORNEK"
+# Token birden fazla hesaba erişiyorsa tek hesaba kısıtla (job.account_id bunu ezer):
+# account_id = "0123456789abcdef0123456789abcdef"
+
+# Başka bir hesap — token doğrudan config'te (dosya izni 600!)
+# [accounts.musteri-x]
+# api_token = "..."
+
+# Eski usul Global API Key (önerilmez)
+# [accounts.eski]
+# email = "admin@ornek.com"
+# api_key_env = "CF_GLOBAL_KEY_ESKI"

@@ -1,0 +1,45 @@
+# Çapraz kural: koşul bir kayıt tipinde (A), eylem başka bir kayıt tipinde (TXT).
+# "ornek.com.tr alan adında A @ = 203.0.113.10 ise, apex SPF (TXT) kaydını yeni değere getir."
+# - Diğer alan adları kapsam dışıdır (dokunulmaz).
+# - A @ farklı bir değerdeyse kural eşleşmez; hiçbir şey yapılmaz.
+name = "capraz-kural"
+description = "ornek.com.tr: A @ = 203.0.113.10 ise SPF'i güncelle"
+account = "ornek"
+
+[zones]
+include = ["ornek.com.tr"]
+
+[[rules]]
+name = "A'ya göre SPF"
+
+[[rules.conditions]]
+type = "A"
+name = "@"
+content = { mode = "exact", value = "203.0.113.10" }
+
+[[rules.actions]]
+kind = "upsert"
+type = "TXT"
+name = "@"
+content = "v=spf1 ip4:203.0.113.10 include:_spf.google.com -all"
+# Sadece SPF kaydına dokun (aynı isimdeki doğrulama TXT'lerine değil)
+select = { mode = "prefix", value = "v=spf1" }
+on_missing = "create"
+on_duplicates = "conflict"
+
+# İkinci kural (aynı işte): aynı alan adında DMARC yoksa ekle (olumsuz koşul).
+[[rules]]
+name = "DMARC yoksa ekle"
+
+[[rules.conditions]]
+type = "TXT"
+name = "_dmarc"
+quantifier = "none"            # "böyle bir kayıt YOK"
+content = { mode = "prefix", value = "v=DMARC1" }
+
+[[rules.actions]]
+kind = "upsert"
+type = "TXT"
+name = "_dmarc"
+content = "v=DMARC1; p=none; rua=mailto:dmarc@{zone}"
+select = { mode = "prefix", value = "v=DMARC1" }
