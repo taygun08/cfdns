@@ -203,7 +203,7 @@ pub fn list_runs(root: &Path) -> anyhow::Result<Vec<RunSummary>> {
     let runs = root.join(RUNS_DIR);
     let rd = match std::fs::read_dir(&runs) {
         Ok(rd) => rd,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(e) if is_missing_under(root, &e) => return Ok(vec![]),
         Err(e) => return Err(e).with_context(|| format!("okunamadı: {}", runs.display())),
     };
     let mut out = Vec::new();
@@ -275,13 +275,20 @@ pub fn tail_changes(root: &Path, n: usize) -> anyhow::Result<Vec<ChangeEntry>> {
     let path = root.join(CHANGES_JSONL);
     let lines = match tail_lines(&path, n) {
         Ok(l) => l,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(e) if is_missing_under(root, &e) => return Ok(vec![]),
         Err(e) => return Err(e).with_context(|| format!("okunamadı: {}", path.display())),
     };
     Ok(lines
         .iter()
         .filter_map(|l| serde_json::from_str::<ChangeEntry>(l).ok())
         .collect())
+}
+
+/// Log kokunun altindaki bir yol "henuz yok" mu? (Bos gecmis olarak gosterilir.)
+/// Kok var ama klasor degilse (ornegin bir dosya) bu bir hatadir: Unix bunu ENOTDIR ile
+/// bildirir, Windows ise ayni durumda NotFound dondurur; burada iki sistem esitlenir.
+fn is_missing_under(root: &Path, e: &std::io::Error) -> bool {
+    e.kind() == std::io::ErrorKind::NotFound && !std::fs::metadata(root).is_ok_and(|m| !m.is_dir())
 }
 
 // ---- pub yardimcilar ----
